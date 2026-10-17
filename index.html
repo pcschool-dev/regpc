@@ -9,6 +9,8 @@
 	<meta http-equiv="Pragma" content="no-cache">
 	<meta http-equiv="Expires" content="0">
 	<title>ระบบรับสมัครนักเรียน @ โรงเรียนปากช่อง</title>
+    <!-- หน้าเตือนเปิดจากแอป Facebook/Instagram/Messenger (ไฟล์กลางของทีม DSDS) -->
+    <script src="https://pcschool-dev.github.io/dsds/fbgate.js"></script>
     <link rel="icon" type="image/x-icon" href="Logo.png">
 	<script src="https://unpkg.com/@dotlottie/player-component@2.7.12/dist/dotlottie-player.mjs" type="module"></script>
 	<style>
@@ -36,9 +38,6 @@
 </head>
 <!-- <body>  -->
 <body>
-	<div style="display:none;" align="center" id="FBloading" >
-		<h4>โปรดเปิดด้วย เบราว์เซอร์ภายนอก <br>Please open in external browser.</h4>	    
-    	</div> 
 	<div align=center id="loading"
 	    style="display:flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0;">
 	    <dotlottie-player src="https://lottie.host/3924723b-b000-47d9-877a-48fc904e0c67/UiIOpIdURz.lottie"
@@ -54,7 +53,6 @@
 	
     <script type="text/javascript">
         let preloader = document.getElementById("loading");
-        let FBloading = document.getElementById("FBloading");
         let link = document.getElementById("link");
         let idUID = window.location.search;
         let param = new URLSearchParams(idUID);
@@ -71,29 +69,12 @@
         param.delete('fbclid');
         const passOn = param.toString() ? '?' + param.toString() : '';
 
-        if(id){
-            // กรณีเปิดจาก Facebook ให้แสดงคำแนะนำ
+        if (window.DSDSFbGate && DSDSFbGate.blocked) {
+            // เปิดในแอป Facebook -> fbgate.js ขึ้นหน้าเตือนแล้ว ไม่ต้องโหลดระบบ (ในแอป Facebook ขึ้นหน้าขาว)
             preloader.style.display = 'none';
-            FBloading.style.display = 'block';
-            let countDownDate = new Date(Date.now() + 15000).getTime();
-            let videoShown = false;
-            let x = setInterval(function(){
-                let now = new Date().getTime();
-                let distance = countDownDate - now;                
-                let seconds = Math.floor((distance % (1000 * 60)) / 1000);
-                if(!videoShown && seconds <= 13 && seconds > 0){
-                    videoShown = true;
-                    FBloading.innerHTML = `<iframe scrolling="auto" src="openExternalBrowser.mp4"></iframe>`
-                } else if(seconds <= 0){
-                    clearInterval(x);
-                    window.location.href = window.location.origin + window.location.pathname + passOn   // หน้านี้เอง ไม่มี fbclid
-                }  				
-            }, 1000);
-        
         } else if(idApply){
             // กรณีมี ID สมัครเรียน
             preloader.style.display = 'flex';
-            FBloading.style.display = 'none';
             
             link.src = baseAppScript + passOn;   // มี ?id= อยู่ใน passOn แล้ว
             
